@@ -177,12 +177,35 @@ local function setup_keymaps(km)
   map(km.browse,        M.browse,               "Notes: browse")
 end
 
+--- Register the <leader>n group label with which-key if available.
+--- Supports both which-key v3 (wk.add) and v2 (wk.register).
+local function setup_whichkey(prefix)
+  local ok, wk = pcall(require, "which-key")
+  if not ok then return end
+  if type(wk.add) == "function" then
+    -- v3 API
+    wk.add({ { prefix, group = "Notes" } })
+  elseif type(wk.register) == "function" then
+    -- v2 API
+    wk.register({ [prefix] = { name = "Notes" } })
+  end
+end
+
 -- ─── Setup ───────────────────────────────────────────────────────────────────
 
 ---@param opts? table
 function M.setup(opts)
   config.setup(opts)
   setup_keymaps(config.options.keymaps)
+  -- infer the group prefix from the first keymap that has a <leader>n prefix
+  local km = config.options.keymaps
+  if km and km ~= false then
+    local any = km.open_note or km.open_today or km.find_project or km.find_all
+    if any then
+      local prefix = any:match("^(<leader>%a)")
+      if prefix then setup_whichkey(prefix) end
+    end
+  end
 end
 
 return M

@@ -3,6 +3,7 @@ local M = {}
 local config  = require("notes-nvim.config")
 local core    = require("notes-nvim.core")
 local picker  = require("notes-nvim.picker")
+local tags    = require("notes-nvim.tags")
 
 -- ─── Public API ──────────────────────────────────────────────────────────────
 
@@ -101,6 +102,16 @@ end
 --- Live-grep across all notes.
 function M.grep_all()
   picker.grep_all_notes()
+end
+
+--- Find notes by tag, scoped to the current project.
+function M.find_by_tag()
+  tags.find_by_tag("project")
+end
+
+--- Find notes by tag across all projects.
+function M.find_by_tag_all()
+  tags.find_by_tag("all")
 end
 
 --- Open the notes directory in netrw (or oil.nvim if available).

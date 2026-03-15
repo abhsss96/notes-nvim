@@ -37,6 +37,14 @@ vim.api.nvim_create_user_command("NoteGrep", function()
   require("notes-nvim").grep_project()
 end, { desc = "Grep notes in the current project" })
 
+vim.api.nvim_create_user_command("NoteFindByTag", function()
+  require("notes-nvim").find_by_tag()
+end, { desc = "Find notes in current project by tag" })
+
+vim.api.nvim_create_user_command("NoteFindByTagAll", function()
+  require("notes-nvim").find_by_tag_all()
+end, { desc = "Find notes across all projects by tag" })
+
 vim.api.nvim_create_user_command("NoteGrepAll", function()
   require("notes-nvim").grep_all()
 end, { desc = "Grep all notes" })

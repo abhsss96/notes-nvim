@@ -68,9 +68,11 @@ require("notes-nvim").setup()
 | `:NoteFindAll` | Fuzzy-find all notes across every project |
 | `:NoteGrep` | Live-grep inside the current project's notes |
 | `:NoteGrepAll` | Live-grep across all notes |
-| `:NoteFindByTag` | Pick a tag, then open matching notes |
+| `:NoteFindByTag` | Pick a tag, then open matching notes (current project) |
+| `:NoteFindByTagAll` | Pick a tag, then open matching notes (all projects) |
 | `:NoteRecent` | Browse recently opened notes |
-| `:NoteRename` | Rename the current note and update all links to it |
+| `:NoteRename [name]` | Rename the current note and update all links to it |
+| `:NoteFromSelection` | Create a note from the current visual selection |
 | `:NoteBrowse` | Open the project notes folder in netrw / oil.nvim |
 
 ## Default Keymaps

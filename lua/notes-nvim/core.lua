@@ -87,14 +87,28 @@ function M.open_note(filepath, title)
   if is_new then
     local stem = vim.fn.fnamemodify(filepath, ":t:r")
     local ctx = {
-      title   = title or stem,
+      title    = title or stem,
       filepath = filepath,
-      project = M.get_project_name(),
+      project  = M.get_project_name(),
+      date     = os.date("%Y-%m-%d"),
     }
     local content = config.options.template(ctx)
     if content and content ~= "" then
       local lines = vim.split(content, "\n", { plain = true })
       vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+    end
+
+    -- append a backlink in _index unless this note IS the index
+    local index_ext  = config.options.note_extension
+    local index_path = M.get_project_notes_dir() .. "/_index" .. index_ext
+    if filepath ~= index_path and vim.fn.filereadable(index_path) == 1 then
+      local fname    = vim.fn.fnamemodify(filepath, ":t")
+      local link     = string.format("- [%s](./%s)", ctx.title, fname)
+      local f = io.open(index_path, "a")
+      if f then
+        f:write(link .. "\n")
+        f:close()
+      end
     end
   end
 end

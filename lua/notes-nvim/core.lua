@@ -113,6 +113,60 @@ function M.open_note(filepath, title)
   end
 end
 
+--- Rename the current note file and update all markdown links pointing to it
+--- inside the same project notes directory.
+---@param new_name string new filename stem (without extension)
+function M.rename_note(new_name)
+  local cur_buf  = vim.api.nvim_buf_get_name(0)
+  if cur_buf == "" or vim.fn.filereadable(cur_buf) == 0 then
+    vim.notify("notes-nvim: current buffer is not a saved file", vim.log.levels.ERROR)
+    return
+  end
+
+  local ext      = config.options.note_extension
+  local old_file = vim.fn.fnamemodify(cur_buf, ":t")         -- e.g. auth.md
+  local new_file = new_name .. ext                            -- e.g. authentication.md
+  local dir      = vim.fn.fnamemodify(cur_buf, ":h")
+  local new_path = dir .. "/" .. new_file
+
+  if vim.fn.filereadable(new_path) == 1 then
+    vim.notify("notes-nvim: " .. new_file .. " already exists", vim.log.levels.ERROR)
+    return
+  end
+
+  -- rename on disk
+  local ok, err = os.rename(cur_buf, new_path)
+  if not ok then
+    vim.notify("notes-nvim: rename failed — " .. (err or ""), vim.log.levels.ERROR)
+    return
+  end
+
+  -- rewrite links in all notes in the same directory
+  local all = vim.fn.glob(dir .. "/*" .. ext, false, true)
+  local old_pattern = vim.fn.fnameescape(old_file):gsub("%.", "%%.")
+  for _, f in ipairs(all) do
+    local lines = {}
+    local changed = false
+    for line in io.lines(f) do
+      local new_line = line:gsub("%(%./" .. old_file .. "%)", "(./" .. new_file .. ")")
+      if new_line ~= line then changed = true end
+      lines[#lines + 1] = new_line
+    end
+    if changed then
+      local fh = io.open(f, "w")
+      if fh then
+        fh:write(table.concat(lines, "\n") .. "\n")
+        fh:close()
+      end
+    end
+  end
+  _ = old_pattern -- suppress unused warning
+
+  -- reload buffer to new file
+  vim.cmd("edit " .. vim.fn.fnameescape(new_path))
+  vim.notify("notes-nvim: renamed to " .. new_file, vim.log.levels.INFO)
+end
+
 --- Open (or create) today's daily note for the current project.
 --- File is named YYYY-MM-DD<ext> inside the project notes dir.
 function M.open_today()

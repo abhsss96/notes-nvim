@@ -58,6 +58,21 @@ function M.open_note(name)
   end
 end
 
+--- Rename the current note and rewrite all links to it in the project notes dir.
+---@param new_name? string new stem; prompts if nil
+function M.rename_note(new_name)
+  if new_name and new_name ~= "" then
+    core.rename_note(new_name)
+  else
+    local cur = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":t:r")
+    vim.ui.input({ prompt = "Rename to: ", default = cur }, function(input)
+      if input and input ~= "" then
+        core.rename_note(input)
+      end
+    end)
+  end
+end
+
 --- Open today's daily note for the current project.
 function M.open_today()
   core.open_today()

@@ -13,6 +13,10 @@ end, {
   desc  = "Open or create a note in the current project",
 })
 
+vim.api.nvim_create_user_command("NoteRename", function(opts)
+  require("notes-nvim").rename_note(opts.args ~= "" and opts.args or nil)
+end, { nargs = "?", desc = "Rename the current note and update all links to it" })
+
 vim.api.nvim_create_user_command("NoteToday", function()
   require("notes-nvim").open_today()
 end, { desc = "Open today's daily note for the current project" })

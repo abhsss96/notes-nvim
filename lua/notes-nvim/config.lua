@@ -51,6 +51,7 @@ M.defaults = {
   -- Keymaps (set to false to disable all keymaps)
   keymaps = {
     open_note     = "<leader>no", -- open/create note for current file
+    open_today    = "<leader>nt", -- open today's daily note
     project_index = "<leader>ni", -- open project _index note
     find_project  = "<leader>np", -- fuzzy find notes in current project
     find_all      = "<leader>na", -- fuzzy find all notes

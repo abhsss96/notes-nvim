@@ -21,6 +21,11 @@ function M.open_note(name)
   end
 end
 
+--- Open today's daily note for the current project.
+function M.open_today()
+  core.open_today()
+end
+
 --- Open the project index note.
 function M.open_project_index()
   core.open_project_index()
@@ -69,6 +74,7 @@ local function setup_keymaps(km)
   end
 
   map(km.open_note,     M.open_note,           "Notes: open/create note")
+  map(km.open_today,    M.open_today,          "Notes: today's daily note")
   map(km.project_index, M.open_project_index,  "Notes: project index")
   map(km.find_project,  M.find_project,         "Notes: find in project")
   map(km.find_all,      M.find_all,             "Notes: find all")

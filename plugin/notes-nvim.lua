@@ -13,6 +13,10 @@ end, {
   desc  = "Open or create a note in the current project",
 })
 
+vim.api.nvim_create_user_command("NoteToday", function()
+  require("notes-nvim").open_today()
+end, { desc = "Open today's daily note for the current project" })
+
 vim.api.nvim_create_user_command("NoteIndex", function()
   require("notes-nvim").open_project_index()
 end, { desc = "Open the project index note" })

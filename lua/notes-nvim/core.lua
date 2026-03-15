@@ -99,6 +99,15 @@ function M.open_note(filepath, title)
   end
 end
 
+--- Open (or create) today's daily note for the current project.
+--- File is named YYYY-MM-DD<ext> inside the project notes dir.
+function M.open_today()
+  local ext      = config.options.note_extension
+  local date     = os.date("%Y-%m-%d")
+  local filepath = M.get_project_notes_dir() .. "/" .. date .. ext
+  M.open_note(filepath, date)
+end
+
 --- Open (or create) the project index note (_index.<ext> in the project notes dir).
 function M.open_project_index()
   local ext = config.options.note_extension

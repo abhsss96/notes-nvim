@@ -55,6 +55,7 @@ M.defaults = {
     project_index = "<leader>ni", -- open project _index note
     find_project  = "<leader>np", -- fuzzy find notes in current project
     find_all      = "<leader>na", -- fuzzy find all notes
+    open_recent   = "<leader>nr", -- recently opened notes
     browse        = "<leader>nb", -- open notes in file tree
     note_from_selection = "<leader>ns", -- (visual) create note from selection
   },

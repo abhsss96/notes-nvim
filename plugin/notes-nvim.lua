@@ -29,6 +29,10 @@ vim.api.nvim_create_user_command("NoteFind", function()
   require("notes-nvim").find_project()
 end, { desc = "Fuzzy-find notes in the current project" })
 
+vim.api.nvim_create_user_command("NoteRecent", function()
+  require("notes-nvim").open_recent()
+end, { desc = "Browse recently opened notes" })
+
 vim.api.nvim_create_user_command("NoteFindAll", function()
   require("notes-nvim").find_all()
 end, { desc = "Fuzzy-find all notes" })

@@ -104,6 +104,30 @@ function M.grep_all()
   picker.grep_all_notes()
 end
 
+--- Show recently opened notes (filtered from vim.v.oldfiles).
+function M.open_recent()
+  local notes_dir = config.options.notes_dir
+  -- normalize: expand ~ so prefix match works
+  local dir = vim.fn.expand(notes_dir):gsub("/$", "")
+
+  local recent = vim.tbl_filter(function(f)
+    return vim.startswith(f, dir) and vim.fn.filereadable(f) == 1
+  end, vim.v.oldfiles or {})
+
+  if #recent == 0 then
+    vim.notify("notes-nvim: no recently opened notes found", vim.log.levels.INFO)
+    return
+  end
+
+  local labels = {}
+  for _, f in ipairs(recent) do
+    labels[#labels + 1] = vim.fn.fnamemodify(f, ":~")
+  end
+  vim.ui.select(labels, { prompt = "Recent notes: " }, function(_, idx)
+    if idx then core.open_note(recent[idx]) end
+  end)
+end
+
 --- Find notes by tag, scoped to the current project.
 function M.find_by_tag()
   tags.find_by_tag("project")
@@ -147,6 +171,7 @@ local function setup_keymaps(km)
   map(km.project_index, M.open_project_index,  "Notes: project index")
   map(km.find_project,  M.find_project,         "Notes: find in project")
   map(km.find_all,      M.find_all,             "Notes: find all")
+  map(km.open_recent,   M.open_recent,          "Notes: recent notes")
   map(km.grep_project,  M.grep_project,         "Notes: grep in project")
   map(km.grep_all,      M.grep_all,             "Notes: grep all")
   map(km.browse,        M.browse,               "Notes: browse")

@@ -138,15 +138,51 @@ function M.find_by_tag_all()
   tags.find_by_tag("all")
 end
 
---- Open the notes directory in netrw (or oil.nvim if available).
+--- Open the notes directory in a file browser.
+--- Auto-detects: oil > nvim-tree > neo-tree > netrw.
+--- Can be overridden via config.browse_command.
 function M.browse()
   local dir = core.get_project_notes_dir()
-  local ok, oil = pcall(require, "oil")
-  if ok then
-    oil.open(dir)
-  else
-    vim.cmd("Explore " .. vim.fn.fnameescape(dir))
+
+  -- user-supplied override
+  if type(config.options.browse_command) == "function" then
+    config.options.browse_command(dir)
+    return
   end
+
+  -- oil.nvim
+  local ok_oil, oil = pcall(require, "oil")
+  if ok_oil then
+    oil.open(dir)
+    return
+  end
+
+  -- nvim-tree
+  local ok_tree, api = pcall(require, "nvim-tree.api")
+  if ok_tree then
+    api.tree.open({ path = dir, find_file = false })
+    return
+  end
+
+  -- neo-tree
+  if pcall(require, "neo-tree") then
+    vim.cmd("Neotree dir=" .. vim.fn.fnameescape(dir) .. " reveal")
+    return
+  end
+
+  -- netrw fallback (only if not disabled)
+  if vim.g.loaded_netrw ~= 1 then
+    vim.cmd("Explore " .. vim.fn.fnameescape(dir))
+    return
+  end
+
+  -- nothing available — notify user
+  vim.notify(
+    "notes-nvim: no file browser found.\n"
+    .. "Install oil.nvim, nvim-tree, or neo-tree, or set config.browse_command.\n"
+    .. "Notes dir: " .. dir,
+    vim.log.levels.WARN
+  )
 end
 
 -- ─── Keymaps ─────────────────────────────────────────────────────────────────

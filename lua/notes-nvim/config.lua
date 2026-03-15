@@ -10,6 +10,12 @@ M.defaults = {
   -- How to open note files: "edit" | "split" | "vsplit" | "tabedit"
   open_mode = "edit",
 
+  -- Custom command to open the notes directory in a file browser.
+  -- Called with the directory path as the only argument.
+  -- If nil, auto-detects: oil > nvim-tree > neo-tree > netrw Explore
+  -- Example: browse_command = function(dir) vim.cmd("Explore " .. vim.fn.fnameescape(dir)) end
+  browse_command = nil,
+
   -- Picker for fuzzy finding: "auto" | "telescope" | "fzf-lua" | "builtin"
   -- "auto" will detect in order: telescope > fzf-lua > builtin
   picker = "auto",

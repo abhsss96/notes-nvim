@@ -1,0 +1,158 @@
+*notes-nvim.txt*  Project-scoped and global note management for Neovim
+
+==============================================================================
+CONTENTS                                                    *notes-nvim-contents*
+
+  1. Introduction ................ |notes-nvim-intro|
+  2. Setup ....................... |notes-nvim-setup|
+  3. Commands .................... |notes-nvim-commands|
+  4. Keymaps ..................... |notes-nvim-keymaps|
+  5. Configuration ............... |notes-nvim-config|
+  6. Pickers ..................... |notes-nvim-pickers|
+
+==============================================================================
+1. INTRODUCTION                                               *notes-nvim-intro*
+
+notes-nvim keeps your notes in a single directory outside your projects, while
+still making them easy to reach from inside any project.
+
+Each project gets a sub-folder named after its root directory: >
+
+  ~/notes/
+    my-api/        ← notes for the "my-api" project
+      _index.md
+      auth.md
+    dotfiles/      ← notes for "dotfiles"
+      _index.md
+    ...
+
+Two search modes are provided:
+
+  • Project-scoped — only notes that belong to the current project.
+  • Global — all notes across every project.
+
+==============================================================================
+2. SETUP                                                      *notes-nvim-setup*
+
+Add to your Neovim config (lazy.nvim example): >
+
+  {
+    "your-username/notes-nvim",
+    opts = {
+      notes_dir = "~/notes",   -- where to keep all notes
+    },
+  }
+
+Or manually: >
+
+  require("notes-nvim").setup({
+    notes_dir = "~/notes",
+  })
+
+==============================================================================
+3. COMMANDS                                                *notes-nvim-commands*
+
+:Note [name]                                                           *:Note*
+  Open or create a note in the current project's folder.
+  If [name] is omitted you are prompted for one.
+
+:NoteIndex                                                        *:NoteIndex*
+  Open (or create) _index.<ext> for the current project.
+
+:NoteFind                                                          *:NoteFind*
+  Fuzzy-find notes scoped to the current project.
+
+:NoteFindAll                                                    *:NoteFindAll*
+  Fuzzy-find all notes across every project.
+
+:NoteGrep                                                          *:NoteGrep*
+  Live-grep inside the current project's notes (requires telescope or fzf-lua).
+
+:NoteGrepAll                                                    *:NoteGrepAll*
+  Live-grep across all notes (requires telescope or fzf-lua).
+
+:NoteBrowse                                                      *:NoteBrowse*
+  Open the current project's notes folder in netrw (or oil.nvim if available).
+
+==============================================================================
+4. KEYMAPS                                                  *notes-nvim-keymaps*
+
+Default keymaps (all in normal mode):
+
+  <leader>no   Open / create a note           |:Note|
+  <leader>ni   Project index note             |:NoteIndex|
+  <leader>np   Find notes in project          |:NoteFind|
+  <leader>na   Find all notes                 |:NoteFindAll|
+  <leader>nb   Browse project notes           |:NoteBrowse|
+
+Set `keymaps = false` in setup to disable all default keymaps.
+Set individual keys to `false` to disable them selectively.
+
+Extra keymaps not bound by default (add them yourself): >
+
+  vim.keymap.set("n", "<leader>ng", require("notes-nvim").grep_project)
+  vim.keymap.set("n", "<leader>nG", require("notes-nvim").grep_all)
+
+==============================================================================
+5. CONFIGURATION                                             *notes-nvim-config*
+
+All options with their defaults: >
+
+  require("notes-nvim").setup({
+    -- Root directory for all notes
+    notes_dir = "~/notes",
+
+    -- File extension for new notes
+    note_extension = ".md",
+
+    -- How to open a note buffer
+    -- "edit" | "split" | "vsplit" | "tabedit"
+    open_mode = "edit",
+
+    -- Fuzzy-finder backend
+    -- "auto" | "telescope" | "fzf-lua" | "builtin"
+    picker = "auto",
+
+    -- Patterns used to detect the project root (walks up from current file)
+    project_root_patterns = {
+      ".git", ".hg", "package.json", "Cargo.toml",
+      "go.mod", "mix.exs", "pyproject.toml", "setup.py", "Makefile",
+    },
+
+    -- Template for new note files
+    -- ctx = { title, filepath, project }
+    template = function(ctx)
+      return string.format("# %s\n\nCreated: %s\n\n", ctx.title, os.date("%Y-%m-%d"))
+    end,
+
+    -- Keymaps (set to false to disable all, or per-key)
+    keymaps = {
+      open_note     = "<leader>no",
+      project_index = "<leader>ni",
+      find_project  = "<leader>np",
+      find_all      = "<leader>na",
+      browse        = "<leader>nb",
+    },
+  })
+
+==============================================================================
+6. PICKERS                                                  *notes-nvim-pickers*
+
+picker = "auto" (default)~
+  Detects and uses the best available picker in this order:
+    1. telescope.nvim
+    2. fzf-lua
+    3. Built-in (vim.ui.select)
+
+picker = "telescope"~
+  Requires telescope.nvim. Uses `find_files` and `live_grep`.
+
+picker = "fzf-lua"~
+  Requires fzf-lua. Uses `fzf.files` and `fzf.live_grep`.
+
+picker = "builtin"~
+  Uses vim.ui.select — no external dependencies required.
+  Note: grep commands are not available with the builtin picker.
+
+==============================================================================
+vim:tw=78:ts=2:ft=help:norl:

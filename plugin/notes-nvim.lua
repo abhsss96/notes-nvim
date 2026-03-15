@@ -1,0 +1,38 @@
+-- notes-nvim: plugin entry point
+-- This file is sourced automatically by Neovim's plugin loader.
+-- Actual setup is deferred to the user's config via require("notes-nvim").setup()
+
+if vim.g.loaded_notes_nvim then return end
+vim.g.loaded_notes_nvim = true
+
+-- Register user commands so the plugin is usable even without keymaps.
+vim.api.nvim_create_user_command("Note", function(opts)
+  require("notes-nvim").open_note(opts.args ~= "" and opts.args or nil)
+end, {
+  nargs = "?",
+  desc  = "Open or create a note in the current project",
+})
+
+vim.api.nvim_create_user_command("NoteIndex", function()
+  require("notes-nvim").open_project_index()
+end, { desc = "Open the project index note" })
+
+vim.api.nvim_create_user_command("NoteFind", function()
+  require("notes-nvim").find_project()
+end, { desc = "Fuzzy-find notes in the current project" })
+
+vim.api.nvim_create_user_command("NoteFindAll", function()
+  require("notes-nvim").find_all()
+end, { desc = "Fuzzy-find all notes" })
+
+vim.api.nvim_create_user_command("NoteGrep", function()
+  require("notes-nvim").grep_project()
+end, { desc = "Grep notes in the current project" })
+
+vim.api.nvim_create_user_command("NoteGrepAll", function()
+  require("notes-nvim").grep_all()
+end, { desc = "Grep all notes" })
+
+vim.api.nvim_create_user_command("NoteBrowse", function()
+  require("notes-nvim").browse()
+end, { desc = "Browse the current project notes directory" })

@@ -10,13 +10,34 @@ local function has(plugin)
 end
 
 --- Resolve which picker backend to use.
----@return "telescope"|"fzf-lua"|"builtin"
+---@return "snacks"|"telescope"|"fzf-lua"|"builtin"
 local function resolve_picker()
   local p = config.options.picker
   if p ~= "auto" then return p end
+  if has("snacks")    then return "snacks"    end
   if has("telescope") then return "telescope" end
   if has("fzf-lua")   then return "fzf-lua"   end
   return "builtin"
+end
+
+-- ─── snacks.nvim ─────────────────────────────────────────────────────────────
+
+local function snacks_find(dir, prompt)
+  local ok, snacks = pcall(require, "snacks")
+  if not ok then
+    vim.notify("notes-nvim: snacks.nvim not found", vim.log.levels.ERROR)
+    return
+  end
+  snacks.picker.files({ title = prompt, cwd = dir })
+end
+
+local function snacks_grep(dir, prompt)
+  local ok, snacks = pcall(require, "snacks")
+  if not ok then
+    vim.notify("notes-nvim: snacks.nvim not found", vim.log.levels.ERROR)
+    return
+  end
+  snacks.picker.grep({ title = prompt, cwd = dir })
 end
 
 -- ─── Telescope ───────────────────────────────────────────────────────────────
@@ -114,7 +135,9 @@ function M.find_project_notes()
   local prompt = "Notes: " .. name
   local picker = resolve_picker()
 
-  if picker == "telescope" then
+  if picker == "snacks" then
+    snacks_find(dir, prompt)
+  elseif picker == "telescope" then
     telescope_find(dir, prompt)
   elseif picker == "fzf-lua" then
     fzflua_find(dir, prompt)
@@ -129,7 +152,9 @@ function M.find_all_notes()
   local prompt = "All Notes"
   local picker = resolve_picker()
 
-  if picker == "telescope" then
+  if picker == "snacks" then
+    snacks_find(dir, prompt)
+  elseif picker == "telescope" then
     telescope_find(dir, prompt)
   elseif picker == "fzf-lua" then
     fzflua_find(dir, prompt)
@@ -145,12 +170,14 @@ function M.grep_project_notes()
   local prompt = "Grep Notes: " .. name
   local picker = resolve_picker()
 
-  if picker == "telescope" then
+  if picker == "snacks" then
+    snacks_grep(dir, prompt)
+  elseif picker == "telescope" then
     telescope_grep(dir, prompt)
   elseif picker == "fzf-lua" then
     fzflua_grep(dir, prompt)
   else
-    vim.notify("notes-nvim: grep requires telescope or fzf-lua", vim.log.levels.WARN)
+    vim.notify("notes-nvim: grep requires snacks, telescope, or fzf-lua", vim.log.levels.WARN)
   end
 end
 
@@ -160,12 +187,14 @@ function M.grep_all_notes()
   local prompt = "Grep All Notes"
   local picker = resolve_picker()
 
-  if picker == "telescope" then
+  if picker == "snacks" then
+    snacks_grep(dir, prompt)
+  elseif picker == "telescope" then
     telescope_grep(dir, prompt)
   elseif picker == "fzf-lua" then
     fzflua_grep(dir, prompt)
   else
-    vim.notify("notes-nvim: grep requires telescope or fzf-lua", vim.log.levels.WARN)
+    vim.notify("notes-nvim: grep requires snacks, telescope, or fzf-lua", vim.log.levels.WARN)
   end
 end
 

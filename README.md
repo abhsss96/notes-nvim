@@ -32,7 +32,7 @@ Two search modes are provided:
 **lazy.nvim**
 ```lua
 {
-  "your-username/notes-nvim",
+  "abhsss96/notes-nvim",
   opts = {
     notes_dir = "~/notes",
   },

@@ -197,8 +197,10 @@ local function setup_keymaps(km)
   end
 
   -- visual mode keymap for selection → note
+  -- Must use :<C-u> to exit visual mode first so '< and '> marks are set
   if km.note_from_selection then
-    vim.keymap.set("v", km.note_from_selection, M.note_from_selection,
+    vim.keymap.set("v", km.note_from_selection,
+      ":<C-u>lua require('notes-nvim').note_from_selection()<CR>",
       { desc = "Notes: create note from selection", silent = true })
   end
 

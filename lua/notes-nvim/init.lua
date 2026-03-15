@@ -6,6 +6,43 @@ local picker  = require("notes-nvim.picker")
 
 -- ─── Public API ──────────────────────────────────────────────────────────────
 
+--- Create a note pre-populated with the current visual selection as a code block.
+--- Prompts for a note name. Includes source file path and line range as context.
+function M.note_from_selection()
+  local bufname  = vim.api.nvim_buf_get_name(0)
+  local filetype = vim.bo.filetype
+  local start_ln = vim.fn.line("'<")
+  local end_ln   = vim.fn.line("'>")
+  local lines    = vim.api.nvim_buf_get_lines(0, start_ln - 1, end_ln, false)
+
+  vim.ui.input({ prompt = "Note name: " }, function(input)
+    if not input or input == "" then return end
+    local filepath = core.get_note_path(input)
+    local is_new   = vim.fn.filereadable(filepath) == 0
+
+    vim.fn.mkdir(vim.fn.fnamemodify(filepath, ":h"), "p")
+    vim.cmd(config.options.open_mode .. " " .. vim.fn.fnameescape(filepath))
+
+    local rel_src  = vim.fn.fnamemodify(bufname, ":~:.")
+    local header   = is_new
+      and string.format("# %s\n\nCreated: %s\n\n", input, os.date("%Y-%m-%d"))
+      or ""
+    local src_line = string.format("Source: `%s` lines %d–%d\n", rel_src, start_ln, end_ln)
+    local fence    = "```" .. (filetype ~= "" and filetype or "")
+    local block    = header .. src_line .. "\n"
+      .. fence .. "\n"
+      .. table.concat(lines, "\n") .. "\n"
+      .. "```\n"
+
+    local existing = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    if #existing == 1 and existing[1] == "" then
+      vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(block, "\n", { plain = true }))
+    else
+      vim.api.nvim_buf_set_lines(0, -1, -1, false, vim.split("\n" .. block, "\n", { plain = true }))
+    end
+  end)
+end
+
 --- Open or create a note.
 --- With no arguments, prompts for a note name scoped to the current project.
 ---@param name? string note filename (without extension)
@@ -71,6 +108,12 @@ local function setup_keymaps(km)
     if lhs then
       vim.keymap.set("n", lhs, fn, { desc = desc, silent = true })
     end
+  end
+
+  -- visual mode keymap for selection → note
+  if km.note_from_selection then
+    vim.keymap.set("v", km.note_from_selection, M.note_from_selection,
+      { desc = "Notes: create note from selection", silent = true })
   end
 
   map(km.open_note,     M.open_note,           "Notes: open/create note")

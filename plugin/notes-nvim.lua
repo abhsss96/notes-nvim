@@ -37,6 +37,11 @@ vim.api.nvim_create_user_command("NoteGrepAll", function()
   require("notes-nvim").grep_all()
 end, { desc = "Grep all notes" })
 
+vim.api.nvim_create_user_command("NoteFromSelection", function(opts)
+  -- pass range so it works when called with :'<,'>NoteFromSelection
+  require("notes-nvim").note_from_selection()
+end, { range = true, desc = "Create a note from the current visual selection" })
+
 vim.api.nvim_create_user_command("NoteBrowse", function()
   require("notes-nvim").browse()
 end, { desc = "Browse the current project notes directory" })

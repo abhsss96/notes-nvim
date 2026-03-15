@@ -25,6 +25,8 @@ function M.note_from_selection()
 
     vim.fn.mkdir(vim.fn.fnamemodify(filepath, ":h"), "p")
     vim.cmd(config.options.open_mode .. " " .. vim.fn.fnameescape(filepath))
+    local buf = vim.api.nvim_get_current_buf()
+    vim.bo[buf].modifiable = true
 
     local rel_src  = vim.fn.fnamemodify(bufname, ":~:.")
     local header   = is_new
@@ -37,11 +39,11 @@ function M.note_from_selection()
       .. table.concat(lines, "\n") .. "\n"
       .. "```\n"
 
-    local existing = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    local existing = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
     if #existing == 1 and existing[1] == "" then
-      vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(block, "\n", { plain = true }))
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(block, "\n", { plain = true }))
     else
-      vim.api.nvim_buf_set_lines(0, -1, -1, false, vim.split("\n" .. block, "\n", { plain = true }))
+      vim.api.nvim_buf_set_lines(buf, -1, -1, false, vim.split("\n" .. block, "\n", { plain = true }))
     end
   end)
 end

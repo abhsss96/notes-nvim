@@ -1,5 +1,7 @@
 local M = {}
 
+M.version = "1.0.0"
+
 local config  = require("notes-nvim.config")
 local core    = require("notes-nvim.core")
 local picker  = require("notes-nvim.picker")

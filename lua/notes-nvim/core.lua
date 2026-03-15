@@ -167,12 +167,14 @@ function M.rename_note(new_name)
   vim.notify("notes-nvim: renamed to " .. new_file, vim.log.levels.INFO)
 end
 
---- Open (or create) today's daily note for the current project.
---- File is named YYYY-MM-DD<ext> inside the project notes dir.
+--- Open (or create) today's daily note.
+--- Stored in a global daily_dir (default <notes_dir>/daily), not per-project.
 function M.open_today()
   local ext      = config.options.note_extension
   local date     = os.date("%Y-%m-%d")
-  local filepath = M.get_project_notes_dir() .. "/" .. date .. ext
+  local dir      = config.options.daily_dir
+  vim.fn.mkdir(dir, "p")
+  local filepath = dir .. "/" .. date .. ext
   M.open_note(filepath, date)
 end
 

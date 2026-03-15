@@ -9,10 +9,12 @@ Each project automatically gets its own sub-folder named after the project root:
 
 ```
 ~/notes/
+  daily/           ← all daily notes (global, shared across projects)
+    2026-03-15.md
+    2026-03-16.md
   my-api/          ← notes for the "my-api" project
     _index.md      ← auto-created project index
     auth.md
-    2026-03-15.md  ← daily note
   dotfiles/
     _index.md
     zsh.md
@@ -103,6 +105,10 @@ Set `keymaps = false` to disable all default keymaps, or set individual keys to 
 require("notes-nvim").setup({
   -- Root directory where all notes are stored
   notes_dir = "~/notes",
+
+  -- Directory for daily notes — global, shared across all projects.
+  -- Defaults to <notes_dir>/daily. Set to any path to override.
+  daily_dir = nil,
 
   -- Default extension for new notes
   note_extension = ".md",

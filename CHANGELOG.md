@@ -7,6 +7,16 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- Daily notes now go into a global `daily_dir` (default `<notes_dir>/daily`) instead of the per-project folder — all projects share one daily log
+
+### Added
+- `daily_dir` config option to override the daily notes directory
+
+---
+
 ## [1.0.0] — 2026-03-15
 
 Initial release.

@@ -4,6 +4,10 @@ M.defaults = {
   -- Root directory where all notes are stored
   notes_dir = "~/notes",
 
+  -- Directory for daily notes (global, not per-project).
+  -- Defaults to <notes_dir>/daily — set to any absolute path to override.
+  daily_dir = nil,
+
   -- Default extension for new notes
   note_extension = ".md",
 
@@ -72,6 +76,12 @@ M.options = {}
 function M.setup(opts)
   M.options = vim.tbl_deep_extend("force", vim.deepcopy(M.defaults), opts or {})
   M.options.notes_dir = vim.fn.expand(M.options.notes_dir)
+  -- resolve daily_dir: explicit value or fall back to <notes_dir>/daily
+  if M.options.daily_dir then
+    M.options.daily_dir = vim.fn.expand(M.options.daily_dir)
+  else
+    M.options.daily_dir = M.options.notes_dir .. "/daily"
+  end
 end
 
 return M

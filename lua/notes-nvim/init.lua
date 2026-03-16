@@ -221,16 +221,20 @@ end
 
 --- Register the <leader>n group label with which-key if available.
 --- Supports both which-key v3 (wk.add) and v2 (wk.register).
+--- Deferred via vim.schedule so this works even when notes-nvim loads
+--- before which-key in the same VeryLazy batch.
 local function setup_whichkey(prefix)
-  local ok, wk = pcall(require, "which-key")
-  if not ok then return end
-  if type(wk.add) == "function" then
-    -- v3 API
-    wk.add({ { prefix, group = "Notes" } })
-  elseif type(wk.register) == "function" then
-    -- v2 API
-    wk.register({ [prefix] = { name = "Notes" } })
-  end
+  vim.schedule(function()
+    local ok, wk = pcall(require, "which-key")
+    if not ok then return end
+    if type(wk.add) == "function" then
+      -- v3 API
+      wk.add({ { prefix, group = "Notes" } })
+    elseif type(wk.register) == "function" then
+      -- v2 API
+      wk.register({ [prefix] = { name = "Notes" } })
+    end
+  end)
 end
 
 -- ─── Setup ───────────────────────────────────────────────────────────────────
